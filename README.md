@@ -147,31 +147,16 @@ cd ..
 
 ### config.py bearbeiten
 
-Oeffne die Datei `config.py` und trage deine Drucker-Daten ein:
+Oeffne die Datei `printer_config.json` und trage deine Drucker-Daten ein:
 
-```python
-# === DRUCKER KONFIGURATION ===
-# Ersetze diese Werte mit deinen eigenen!
-
-PRINTER_IP = "192.168.178.65"       # Deine IP-Adresse
-ACCESS_CODE = "34747899"            # Dein 8-stelliger Access Code
-SERIAL_NUMBER = "01P00C562501837"   # Deine Seriennummer
-
-# === MQTT EINSTELLUNGEN ===
-MQTT_PORT = 8883                    # Standard-Port, nicht aendern
-MQTT_USERNAME = "bblp"              # Standard-Username, nicht aendern
-
-# === KAMERA ===
-CAMERA_PORT = 6000                  # Kamera-Stream Port
-```
 
 ### Wichtige Hinweise zur Konfiguration
 
 | Feld | Format | Beispiel |
 |------|--------|----------|
 | PRINTER_IP | IPv4-Adresse | `192.168.178.65` |
-| ACCESS_CODE | Genau 8 Zeichen | `34747899` |
-| SERIAL_NUMBER | 15 Zeichen, beginnt mit 01P/01S | `01P00C562501837` |
+| ACCESS_CODE | Genau 8 Zeichen | `12345678` |
+| SERIAL_NUMBER | 15 Zeichen, beginnt mit 01P/01S | `01P00....` |
 
 ---
 
