@@ -1,0 +1,17 @@
+{
+  "name": "bambu-display",
+  "version": "1.0.0",
+  "description": "Bambu Lab P1S Display & Control Panel",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "backend": "python -m backend.backend_server",
+    "dev": "concurrently \"npm run backend\" \"npm run start\""
+  },
+  "author": "BambuDisplay",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "concurrently": "^8.2.2"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "ip": "192.168.XX.XX",
+  "serial": "0123456789",
+  "access_code": "my_secret_code",
+  "camera_port": 6000
+}

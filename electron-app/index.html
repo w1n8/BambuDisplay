@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bambu Lab Display</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+<body>
+    <!-- ==================== LOGIN PAGE ==================== -->
+    <div class="login-page" id="loginPage">
+        <div class="login-container">
+            <div class="login-header">
+                <div class="login-logo">
+                    <i class="bi bi-box"></i>
+                </div>
+                <h1 data-i18n="app.name">Bambu Lab Display</h1>
+                <p data-i18n="login.subtitle">Verbinde mit deinem Drucker</p>
+            </div>
+
+            <!-- Drucker Discovery Section -->
+            <div class="login-section" id="discoverySection">
+                <div class="section-header">
+                    <h3><i class="bi bi-search"></i> <span data-i18n="login.discover">Drucker im Netzwerk</span></h3>
+                    <button class="refresh-btn" id="refreshDiscoveryBtn" data-i18n-title="login.discoverHint" title="Erneut suchen">
+                        <i class="bi bi-arrow-clockwise"></i>
+                    </button>
+                </div>
+                <div class="discovery-status" id="discoveryStatus">
+                    <div class="discovery-loading">
+                        <div class="spinner"></div>
+                        <span data-i18n="login.searching">Suche nach Druckern...</span>
+                    </div>
+                </div>
+                <div class="printer-list" id="printerList">
+                    <!-- Gefundene Drucker werden hier eingefügt -->
+                </div>
+            </div>
+
+            <!-- Divider -->
+            <div class="login-divider">
+                <span data-i18n="login.manual">oder manuell eingeben</span>
+            </div>
+
+            <!-- Manual Input Section -->
+            <div class="login-section">
+                <h3><i class="bi bi-keyboard"></i> <span data-i18n="login.manual">Manuelle Konfiguration</span></h3>
+                <form class="login-form" id="loginForm">
+                    <div class="form-group">
+                        <label for="inputIp">
+                            <i class="bi bi-hdd-network"></i>
+                            <span data-i18n="login.ip">IP-Adresse</span>
+                        </label>
+                        <input type="text" id="inputIp" class="keyboard-input" data-keyboard="ip" data-i18n-placeholder="login.ipPlaceholder" placeholder="192.168.178.65" pattern="^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$" required readonly>
+                        <span class="input-hint" data-i18n="login.accessCodeHint">Findest du unter: Drucker → Einstellungen → Netzwerk</span>
+                    </div>
+                    <div class="form-group">
+                        <label for="inputSerial">
+                            <i class="bi bi-upc-scan"></i>
+                            <span data-i18n="login.serialNumber">Seriennummer</span>
+                        </label>
+                        <input type="text" id="inputSerial" class="keyboard-input" data-keyboard="serial" data-i18n-placeholder="login.serialPlaceholder" placeholder="01P00C123456789" required readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="inputAccessCode">
+                            <i class="bi bi-key"></i>
+                            <span data-i18n="login.accessCodeLabel">Access Code</span>
+                        </label>
+                        <input type="password" id="inputAccessCode" class="keyboard-input" data-keyboard="number" data-i18n-placeholder="login.accessCodePlaceholder" placeholder="••••••••" maxlength="8" minlength="8" required readonly>
+                        <span class="input-hint" data-i18n="login.accessCodeHint">8-stelliger Code unter: Einstellungen → Netzwerk → LAN Access Code</span>
+                    </div>
+                    <button type="submit" class="login-btn" id="connectBtn">
+                        <i class="bi bi-plug"></i>
+                        <span data-i18n="login.connect">Verbinden</span>
+                    </button>
+                </form>
+            </div>
+
+            <div class="login-footer">
+                <p data-i18n="login.footer">Version 2.0 • Nur für lokales Netzwerk (LAN-Modus)</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container hidden" id="appContainer">
+        <!-- Left Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-top">
+                <button class="nav-btn active" data-page="home" data-i18n-title="nav.home" title="Home">
+                    <i class="bi bi-house-fill"></i>
+                </button>
+                <button class="nav-btn" data-page="control" data-i18n-title="nav.controls" title="Steuerung">
+                    <i class="bi bi-sliders"></i>
+                </button>
+                <button class="nav-btn" data-page="filament" data-i18n-title="nav.filament" title="Filament">
+                    <i class="bi bi-disc-fill"></i>
+                </button>
+                <button class="nav-btn" data-page="settings" data-i18n-title="nav.settings" title="Einstellungen">
+                    <i class="bi bi-gear-fill"></i>
+                </button>
+            </div>
+            <div class="sidebar-bottom">
+                <div class="connection-indicator" id="connectionIndicator" title="Verbindungsstatus">
+                    <i class="bi bi-wifi"></i>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-area">
+            <!-- ==================== HOME PAGE ==================== -->
+            <div class="page active" id="page-home">
+                <!-- WiFi Indicator - Top Right -->
+                <div class="wifi-indicator" id="wifiIndicator" data-i18n-title="home.wlanStatus" title="WLAN-Status">
+                    <i class="bi bi-wifi" id="wifiIcon"></i>
+                    <span id="wifiStatus">--</span>
+                </div>
+                
+                <div class="home-layout">
+                    <!-- Left: Camera Feed -->
+                    <div class="camera-section">
+                        <div class="home-welcome">
+                            <div class="welcome-title" id="welcomeTitle" data-i18n="home.greeting">Guten Tag</div>
+                            <div class="welcome-subtitle" id="welcomeSubtitle" data-i18n="home.welcome">Willkommen</div>
+                        </div>
+                        <div class="camera-container">
+                            <img id="cameraFeed" src="" data-i18n-alt="home.cameraFeed" alt="Kamera Feed">
+                            <div class="camera-overlay" id="cameraOverlay">
+                                <div class="camera-placeholder">
+                                    <i class="bi bi-camera-video"></i>
+                                    <p data-i18n="home.cameraConnecting">Kamera wird verbunden...</p>
+                                </div>
+                            </div>
+                            <div class="camera-controls">
+                                <button class="camera-btn" id="cameraPlayPause" data-i18n-title="home.pause" title="Pause">
+                                    <i class="bi bi-pause-fill" id="playPauseIcon"></i>
+                                </button>
+                                <button class="camera-btn" id="cameraFullscreenBtn" data-i18n-title="home.fullscreen" title="Vollbild">
+                                    <i class="bi bi-fullscreen"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Status Panel -->
+                    <div class="status-section">
+                        <!-- Temperature Cards -->
+                        <div class="temp-cards">
+                            <div class="temp-card nozzle-card">
+                                <div class="temp-left">
+                                    <div class="temp-icon">
+                                        <i class="bi bi-fire"></i>
+                                    </div>
+                                    <div class="temp-details">
+                                        <span class="temp-label" data-i18n="temps.nozzle">Düse</span>
+                                        <span class="temp-value" id="nozzleTemp">--°C</span>
+                                        <span class="temp-target" id="nozzleTarget">→ --°C</span>
+                                    </div>
+                                </div>
+                                <div class="temp-status off" id="nozzleStatus">Off</div>
+                            </div>
+                            <div class="temp-card bed-card">
+                                <div class="temp-left">
+                                    <div class="temp-icon">
+                                        <i class="bi bi-grid-3x3"></i>
+                                    </div>
+                                    <div class="temp-details">
+                                        <span class="temp-label" data-i18n="temps.bed">Bett</span>
+                                        <span class="temp-value" id="bedTemp">--°C</span>
+                                        <span class="temp-target" id="bedTarget">→ --°C</span>
+                                    </div>
+                                </div>
+                                <div class="temp-status off" id="bedStatus">Off</div>
+                            </div>
+                        </div>
+
+                        <!-- Filament Card -->
+                        <div class="filament-status-card" id="filamentCardHome" data-i18n-title="home.toFilamentPage" title="Zur Filament-Seite">
+                            <div class="filament-color-dot" id="filamentColorDot" style="background: #888;"></div>
+                            <div class="filament-info">
+                                <span class="filament-label" data-i18n="home.filament">Filament</span>
+                                <span class="filament-type" id="filamentTypeHome">--</span>
+                            </div>
+                            <div class="filament-arrow">
+                                <i class="bi bi-chevron-right"></i>
+                            </div>
+                        </div>
+
+                        <!-- Fan Status -->
+                        <div class="fan-status-card">
+                            <h4 data-i18n="fans.title">Lüfter</h4>
+                            <div class="fan-row">
+                                <span class="fan-label" data-i18n="fans.part">Bauteil</span>
+                                <div class="fan-bar"><div class="fan-fill" id="coolingFan"></div></div>
+                                <span class="fan-value" id="coolingFanText">0%</span>
+                            </div>
+                            <div class="fan-row">
+                                <span class="fan-label" data-i18n="fans.aux">Aux</span>
+                                <div class="fan-bar"><div class="fan-fill" id="auxFan"></div></div>
+                                <span class="fan-value" id="auxFanText">0%</span>
+                            </div>
+                            <div class="fan-row">
+                                <span class="fan-label" data-i18n="fans.chamber">Kammer</span>
+                                <div class="fan-bar"><div class="fan-fill" id="chamberFan"></div></div>
+                                <span class="fan-value" id="chamberFanText">0%</span>
+                            </div>
+                        </div>
+
+                        <!-- Light Toggle Card -->
+                        <div class="light-toggle-card">
+                            <div class="light-toggle-info">
+                                <i class="bi bi-lightbulb" id="lightIcon"></i>
+                                <span data-i18n="home.light">Licht</span>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="lightToggle">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Bottom: Full Width Print Status Bar -->
+                    <div class="bottom-status-bar" id="printStatusCard">
+                        <div class="bottom-status-left">
+                            <span class="print-state-badge" id="printStateBadge">IDLE</span>
+                        </div>
+                        <div class="bottom-status-center">
+                            <div class="print-title" id="printTitle"></div>
+                            <div class="print-settings" id="printSettings"></div>
+                            <div class="print-title-row">
+                                <span class="print-project-name" id="printProjectNameLeft" data-i18n="status.projectUnknown">Projektname unbekannt</span>
+                            </div>
+                            <div class="print-meta-row">
+                                <div class="status-chip">
+                                    <i class="bi bi-hourglass-split"></i>
+                                    <span id="elapsedTime">00:00</span>
+                                </div>
+                                <div class="status-chip">
+                                    <i class="bi bi-layers"></i>
+                                    <span id="layerInfo">-- / --</span>
+                                </div>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar-fill" id="progressBarFill" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bottom-status-right">
+                            <div class="progress-info">
+                                <span class="progress-text" id="progressPercent">0%</span>
+                                <span class="remaining-time" id="remainingTime">00:00</span>
+                            </div>
+                            <div class="print-controls-inline">
+                                <button class="control-btn-sm" id="pauseBtn" data-i18n-title="controls.pause" title="Pausieren">
+                                    <i class="bi bi-pause-fill"></i>
+                                </button>
+                                <button class="control-btn-sm" id="stopBtn" data-i18n-title="controls.stop" title="Stoppen">
+                                    <i class="bi bi-stop-fill"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== CONTROL PAGE ==================== -->
+            <div class="page" id="page-control">
+                <div class="page-header">
+                    <h1 data-i18n="controls.title">Steuerung</h1>
+                </div>
+                <div class="control-grid">
+                    <!-- Temperature Control -->
+                    <div class="control-card collapsible">
+                        <h3><i class="fas fa-thermometer-half"></i> <span data-i18n="controls.temperature">Temperatur</span></h3>
+                        <div class="control-card-body">
+                            <div class="temp-control-group">
+                                <div class="temp-header-row">
+                                    <label data-i18n="temps.nozzle">Düse</label>
+                                    <select class="temp-preset-dropdown" id="nozzlePresetSelect" data-target="nozzle">
+                                        <option value="0" data-i18n="controls.off">Aus</option>
+                                        <option value="200">PLA (200°C)</option>
+                                        <option value="230">PETG (230°C)</option>
+                                        <option value="250">ABS (250°C)</option>
+                                        <option value="220">TPU (220°C)</option>
+                                        <option value="260">ASA (260°C)</option>
+                                        <option value="custom" data-i18n="controls.manual">Manuell</option>
+                                    </select>
+                                </div>
+                                <div class="temp-input-row">
+                                    <input type="range" id="nozzleTempSlider" min="0" max="300" value="0">
+                                    <input type="number" id="nozzleTempInput" min="0" max="300" value="0">
+                                    <span>°C</span>
+                                    <button class="btn-set" id="setNozzleTemp">Set</button>
+                                </div>
+                            </div>
+                            <div class="temp-control-group">
+                                <div class="temp-header-row">
+                                    <label data-i18n="temps.bed">Bett</label>
+                                    <select class="temp-preset-dropdown" id="bedPresetSelect" data-target="bed">
+                                        <option value="0" data-i18n="controls.off">Aus</option>
+                                        <option value="55">PLA (55°C)</option>
+                                        <option value="70">PETG (70°C)</option>
+                                        <option value="90">ABS (90°C)</option>
+                                        <option value="50">TPU (50°C)</option>
+                                        <option value="100">ASA (100°C)</option>
+                                        <option value="custom" data-i18n="controls.manual">Manuell</option>
+                                    </select>
+                                </div>
+                                <div class="temp-input-row">
+                                    <input type="range" id="bedTempSlider" min="0" max="120" value="0">
+                                    <input type="number" id="bedTempInput" min="0" max="120" value="0">
+                                    <span>°C</span>
+                                    <button class="btn-set" id="setBedTemp">Set</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Speed Control -->
+                    <div class="control-card collapsible">
+                        <h3><i class="fas fa-tachometer-alt"></i> <span data-i18n="controls.speed">Geschwindigkeit</span></h3>
+                        <div class="control-card-body">
+                            <div class="speed-btns">
+                            <button class="speed-btn" data-speed="1">
+                                <i class="fas fa-volume-mute"></i>
+                                <span data-i18n="controls.silent">Silent</span>
+                            </button>
+                            <button class="speed-btn active" data-speed="2">
+                                <i class="fas fa-bolt"></i>
+                                <span data-i18n="controls.standard">Standard</span>
+                            </button>
+                            <button class="speed-btn" data-speed="3">
+                                <i class="fas fa-rocket"></i>
+                                <span data-i18n="controls.sport">Sport</span>
+                            </button>
+                            <button class="speed-btn" data-speed="4">
+                                <i class="fas fa-wind"></i>
+                                <span data-i18n="controls.ludicrous">Ludicrous</span>
+                            </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Light Control -->
+                    <div class="control-card light-card">
+                        <h3>
+                            <i class="fas fa-lightbulb"></i> <span data-i18n="home.light">Licht</span>
+                            <div class="light-toggle-inline">
+                                <span data-i18n="controls.onOff">Ein/Aus</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="lightToggleControl">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </h3>
+                    </div>
+
+                    <!-- Fan Control -->
+                    <div class="control-card collapsible">
+                        <h3><i class="fas fa-fan"></i> <span data-i18n="fans.title">Lüfter</span></h3>
+                        <div class="control-card-body">
+                            <div class="fan-control-group">
+                                <label data-i18n="fans.partCooling">Bauteil-Kühlung</label>
+                                <div class="fan-toggle-row">
+                                    <span id="coolingFanStatus" class="fan-status">Aus</span>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" id="coolingFanToggle">
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="fan-control-group">
+                                <label data-i18n="fans.auxFan">Aux-Lüfter</label>
+                                <div class="fan-toggle-row">
+                                    <span id="auxFanStatus" class="fan-status">Aus</span>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" id="auxFanToggle">
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="fan-control-group">
+                                <label data-i18n="fans.chamberFan">Kammer-Lüfter</label>
+                                <div class="fan-toggle-row">
+                                    <span id="chamberFanStatus" class="fan-status">Aus</span>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" id="chamberFanToggle">
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Home & Axes -->
+                    <div class="control-card collapsible">
+                        <h3><i class="fas fa-home"></i> <span data-i18n="controls.homeAxes">Home & Achsen</span></h3>
+                        <div class="control-card-body">
+                            <div class="home-btns">
+                                <button class="home-btn" id="homeAllBtn"><i class="fas fa-home"></i> <span data-i18n="controls.homeAll">Home All</span></button>
+                                <button class="home-btn" id="homeXBtn">X</button>
+                                <button class="home-btn" id="homeYBtn">Y</button>
+                                <button class="home-btn" id="homeZBtn">Z</button>
+                                <button class="home-btn danger" id="motorsOffBtn"><i class="fas fa-power-off"></i> <span data-i18n="controls.motorsOff">Motors Aus</span></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- G-Code -->
+                    <div class="control-card gcode-card collapsible">
+                        <h3><i class="fas fa-terminal"></i> G-Code</h3>
+                        <div class="control-card-body">
+                            <div class="gcode-input-row">
+                                <input type="text" id="gcodeInput" data-i18n-placeholder="controls.gcodeInputPlaceholder" placeholder="G-Code eingeben (z.B. G28)">
+                                <button class="btn-send" id="sendGcodeBtn"><i class="fas fa-paper-plane"></i></button>
+                            </div>
+                            <div class="quick-gcode-btns">
+                                <button class="gcode-btn" data-gcode="G28">G28</button>
+                                <button class="gcode-btn" data-gcode="M84">M84</button>
+                                <button class="gcode-btn" data-gcode="M106 S255" data-i18n="controls.fanMax">Fan Max</button>
+                                <button class="gcode-btn" data-gcode="M106 S0" data-i18n="controls.fanOff">Fan Aus</button>
+                                <button class="gcode-btn" data-gcode="M104 S0" data-i18n="controls.nozzleOff">Düse Aus</button>
+                                <button class="gcode-btn" data-gcode="M140 S0" data-i18n="controls.bedOff">Bett Aus</button>
+                            </div>
+                            <div class="gcode-log" id="gcodeLog"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== FILAMENT PAGE ==================== -->
+            <div class="page" id="page-filament">
+                <div class="page-header">
+                    <h1 data-i18n="filament.title">Filament</h1>
+                </div>
+                <div class="filament-content">
+                    <!-- Left Column -->
+                    <div class="filament-left">
+                        <!-- Current Filament Status (Read-Only) -->
+                        <div class="current-filament-card">
+                            <div class="filament-color-big" id="currentFilamentColor" style="background: #888;"></div>
+                            <div class="filament-details">
+                                <span class="filament-type-label" data-i18n="filament.current">Aktuelles Filament</span>
+                                <span class="filament-type-value" id="currentFilamentType">PLA</span>
+                            </div>
+                        </div>
+
+                        <!-- AMS Status (Hidden if no AMS) -->
+                        <div class="ams-card" id="amsCard" style="display: none;">
+                            <h3 data-i18n="filament.amsStatus">AMS Status</h3>
+                            <div class="ams-tray-grid" id="amsTrayGrid">
+                                <div class="ams-tray" data-tray="1">
+                                    <div class="tray-color" style="background: #888;"></div>
+                                    <span class="tray-number">1</span>
+                                    <span class="tray-type">--</span>
+                                </div>
+                                <div class="ams-tray" data-tray="2">
+                                    <div class="tray-color" style="background: #888;"></div>
+                                    <span class="tray-number">2</span>
+                                    <span class="tray-type">--</span>
+                                </div>
+                                <div class="ams-tray" data-tray="3">
+                                    <div class="tray-color" style="background: #888;"></div>
+                                    <span class="tray-number">3</span>
+                                    <span class="tray-type">--</span>
+                                </div>
+                                <div class="ams-tray" data-tray="4">
+                                    <div class="tray-color" style="background: #888;"></div>
+                                    <span class="tray-number">4</span>
+                                    <span class="tray-type">--</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column -->
+                    <div class="filament-right">
+                        <!-- Filament Type Card -->
+                        <div class="filament-type-card">
+                            <h3><i class="fas fa-cog"></i> <span data-i18n="filament.type">Filament Typ</span></h3>
+                            <div class="filament-setting-group">
+                                <div class="setting-with-button">
+                                    <select class="filament-dropdown" id="filamentSelect">
+                                        <option value="PLA">PLA</option>
+                                        <option value="PETG">PETG</option>
+                                        <option value="ABS">ABS</option>
+                                        <option value="TPU">TPU</option>
+                                        <option value="ASA">ASA</option>
+                                        <option value="PA">PA (Nylon)</option>
+                                        <option value="PC">PC</option>
+                                        <option value="PVA">PVA</option>
+                                        <option value="HIPS">HIPS</option>
+                                        <option value="--" data-i18n="filament.noFilament">-- Kein Filament --</option>
+                                    </select>
+                                    <button class="save-btn-inline" id="saveFilamentTypeBtn">
+                                        <i class="fas fa-save"></i> <span data-i18n="filament.save">Speichern</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Filament Color Card -->
+                        <div class="filament-color-card">
+                            <h3><i class="fas fa-palette"></i> <span data-i18n="filament.color">Filament Farbe</span></h3>
+                            <div class="filament-setting-group">
+                                <label data-i18n="filament.chooseColor">Farbe wählen</label>
+                                <div class="setting-with-button">
+                                    <div class="color-picker-wrapper">
+                                        <input type="color" id="filamentColorPicker" class="color-picker" value="#888888">
+                                        <input type="text" id="filamentColorText" class="color-text" value="#888888" maxlength="7">
+                                    </div>
+                                    <button class="save-btn-inline" id="saveFilamentColorBtn">
+                                        <i class="fas fa-save"></i> <span data-i18n="filament.save">Speichern</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="filament-setting-group">
+                                <label data-i18n="filament.colorPresets">Farbpresets</label>
+                                <div class="color-presets">
+                                    <button class="color-preset" data-color="#000000" title="Schwarz" style="background: #000000;"></button>
+                                    <button class="color-preset" data-color="#FFFFFF" title="Weiß" style="background: #FFFFFF;"></button>
+                                    <button class="color-preset" data-color="#C0C0C0" title="Silber" style="background: #C0C0C0;"></button>
+                                    <button class="color-preset" data-color="#808080" title="Grau" style="background: #808080;"></button>
+                                    <button class="color-preset" data-color="#FF0000" title="Rot" style="background: #FF0000;"></button>
+                                    <button class="color-preset" data-color="#FFA500" title="Orange" style="background: #FFA500;"></button>
+                                    <button class="color-preset" data-color="#FFFF00" title="Gelb" style="background: #FFFF00;"></button>
+                                    <button class="color-preset" data-color="#00FF00" title="Grün" style="background: #00FF00;"></button>
+                                    <button class="color-preset" data-color="#0000FF" title="Blau" style="background: #0000FF;"></button>
+                                    <button class="color-preset" data-color="#800080" title="Lila" style="background: #800080;"></button>
+                                    <button class="color-preset" data-color="#FFC0CB" title="Pink" style="background: #FFC0CB;"></button>
+                                    <button class="color-preset" data-color="#8B4513" title="Braun" style="background: #8B4513;"></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AMS Settings (Hidden if no AMS) -->
+                        <div class="ams-settings-card" id="amsSettingsCard" style="display: none;">
+                            <h3><i class="fas fa-layer-group"></i> <span data-i18n="filament.amsSettings">AMS Einstellungen</span></h3>
+                            <div class="ams-settings-grid">
+                                <div class="ams-setting-slot">
+                                    <label>Slot 1</label>
+                                    <select class="tray-dropdown" id="tray1Select">
+                                        <option value="--">--</option>
+                                        <option value="PLA">PLA</option>
+                                        <option value="PETG">PETG</option>
+                                        <option value="ABS">ABS</option>
+                                        <option value="TPU">TPU</option>
+                                        <option value="ASA">ASA</option>
+                                        <option value="PA">PA</option>
+                                        <option value="PC">PC</option>
+                                    </select>
+                                </div>
+                                <div class="ams-setting-slot">
+                                    <label>Slot 2</label>
+                                    <select class="tray-dropdown" id="tray2Select">
+                                        <option value="--">--</option>
+                                        <option value="PLA">PLA</option>
+                                        <option value="PETG">PETG</option>
+                                        <option value="ABS">ABS</option>
+                                        <option value="TPU">TPU</option>
+                                        <option value="ASA">ASA</option>
+                                        <option value="PA">PA</option>
+                                        <option value="PC">PC</option>
+                                    </select>
+                                </div>
+                                <div class="ams-setting-slot">
+                                    <label>Slot 3</label>
+                                    <select class="tray-dropdown" id="tray3Select">
+                                        <option value="--">--</option>
+                                        <option value="PLA">PLA</option>
+                                        <option value="PETG">PETG</option>
+                                        <option value="ABS">ABS</option>
+                                        <option value="TPU">TPU</option>
+                                        <option value="ASA">ASA</option>
+                                        <option value="PA">PA</option>
+                                        <option value="PC">PC</option>
+                                    </select>
+                                </div>
+                                <div class="ams-setting-slot">
+                                    <label>Slot 4</label>
+                                    <select class="tray-dropdown" id="tray4Select">
+                                        <option value="--">--</option>
+                                        <option value="PLA">PLA</option>
+                                        <option value="PETG">PETG</option>
+                                        <option value="ABS">ABS</option>
+                                        <option value="TPU">TPU</option>
+                                        <option value="ASA">ASA</option>
+                                        <option value="PA">PA</option>
+                                        <option value="PC">PC</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filament Actions Footer -->
+                    <div class="filament-actions-footer">
+                        <button class="filament-action-btn unload" id="unloadFilamentBtn">
+                            <i class="fas fa-arrow-up"></i>
+                            <span data-i18n="filament.unload">Entladen</span>
+                        </button>
+                        <button class="filament-action-btn load" id="loadFilamentBtn">
+                            <i class="fas fa-arrow-down"></i>
+                            <span data-i18n="filament.load">Laden</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== SETTINGS PAGE ==================== -->
+            <div class="page" id="page-settings">
+                <div class="page-header">
+                    <h1 data-i18n="settings.title">Einstellungen</h1>
+                    <button class="info-btn" id="settingsInfoBtn" data-i18n-title="settings.aboutApp" title="Über diese App">
+                        <i class="bi bi-info-circle"></i>
+                    </button>
+                </div>
+                <div class="settings-content">
+                    <!-- Row 1: Account (2/3) + Kalibrierung (1/3) -->
+                    <div class="settings-card account-card">
+                        <h3><i class="bi bi-person-circle"></i> <span data-i18n="settings.account">Account</span></h3>
+                        <div class="account-header">
+                            <div class="account-info">
+                                <div class="account-avatar">
+                                    <i class="bi bi-person-fill"></i>
+                                </div>
+                                <div class="account-details">
+                                    <span class="account-name" data-i18n="settings.localConnection">Lokale Verbindung</span>
+                                    <span class="account-type" data-i18n="settings.lanModeActive">LAN-Modus aktiv</span>
+                                </div>
+                            </div>
+                            <div class="account-buttons">
+                                <div class="account-status connected" id="accountStatus">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    <span data-i18n="settings.connected">Verbunden</span>
+                                </div>
+                                <button class="logout-btn-small" id="logoutBtn" data-i18n-title="settings.logout" title="Abmelden">
+                                    <i class="bi bi-box-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="system-settings">
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <i class="bi bi-translate"></i>
+                                    <span data-i18n="settings.language">Sprache</span>
+                                </div>
+                                <select class="setting-select" id="settingLanguage">
+                                    <option value="de">Deutsch</option>
+                                    <option value="en">English</option>
+                                </select>
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <i class="bi bi-thermometer-half"></i>
+                                    <span data-i18n="settings.tempUnit">Temperatur</span>
+                                </div>
+                                <select class="setting-select" id="settingTempUnit">
+                                    <option value="c">°C</option>
+                                    <option value="f">°F</option>
+                                </select>
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <i class="bi bi-moon-stars"></i>
+                                    <span data-i18n="settings.displayTimeout">Display Timeout</span>
+                                </div>
+                                <select class="setting-select" id="settingTimeout">
+                                    <option value="0" data-i18n="settings.never">Nie</option>
+                                    <option value="60">1 Min</option>
+                                    <option value="300">5 Min</option>
+                                    <option value="600">10 Min</option>
+                                </select>
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <i class="bi bi-bell"></i>
+                                    <span data-i18n="settings.notifications">Benachrichtigungen</span>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="settingNotifications" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-card calibration-card">
+                        <h3><i class="bi bi-tools"></i> <span data-i18n="settings.calibration">Kalibrierung</span></h3>
+                        <div class="calibration-grid">
+                            <button class="calibration-btn" id="calibAutoLevel" data-i18n-title="settings.calibAutoLevelTitle" title="Auto-Leveling starten">
+                                <i class="bi bi-grid-3x3-gap"></i>
+                                <span data-i18n="settings.autoLeveling">Auto Leveling</span>
+                            </button>
+                            <button class="calibration-btn" id="calibVibration" data-i18n-title="settings.calibVibrationTitle" title="Vibrationskompensation">
+                                <i class="bi bi-activity"></i>
+                                <span data-i18n="settings.vibration">Vibration</span>
+                            </button>
+                            <button class="calibration-btn" id="calibMotorNoise" data-i18n-title="settings.calibMotorNoiseTitle" title="Motor Noise Cancellation">
+                                <i class="bi bi-soundwave"></i>
+                                <span data-i18n="settings.motorNoise">Motor Noise</span>
+                            </button>
+                            <button class="calibration-btn" id="calibFlowDynamic" data-i18n-title="settings.calibFlowDynamicsTitle" title="Flow Dynamics Calibration">
+                                <i class="bi bi-droplet-half"></i>
+                                <span data-i18n="settings.flowDynamics">Flow Dynamics</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Drucker (1/2) + Netzwerk (1/2) -->
+                    <div class="settings-card drucker-card">
+                        <h3><i class="bi bi-printer-fill"></i> <span data-i18n="settings.printer">Drucker</span></h3>
+                        <div class="info-list">
+                            <div class="info-row-item">
+                                <span class="info-label" data-i18n="settings.model">Modell</span>
+                                <span class="info-value" id="infoModel">Bambu Lab P1S</span>
+                            </div>
+                            <div class="info-row-item">
+                                <span class="info-label" data-i18n="settings.serialNumber">Seriennummer</span>
+                                <span class="info-value serial-blurred" id="infoSerial" data-i18n-title="settings.clickToShow" title="Klicken zum Anzeigen">--</span>
+                            </div>
+                            <div class="info-row-item">
+                                <span class="info-label" data-i18n="settings.firmware">Firmware</span>
+                                <span class="info-value" id="infoFirmware">--</span>
+                            </div>
+                            <div class="info-row-item">
+                                <span class="info-label" data-i18n="settings.accessCode">Access Code</span>
+                                <span class="info-value access-code-blurred" id="infoAccessCode" data-i18n-title="settings.clickToShow" title="Klicken zum Anzeigen">••••••••</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-card netzwerk-card">
+                        <h3><i class="bi bi-wifi"></i> <span data-i18n="settings.network">Netzwerk</span></h3>
+                        <div class="info-list">
+                            <div class="info-row-item">
+                                <span class="info-label" data-i18n="settings.status">Status</span>
+                                <span class="info-value" id="infoNetworkStatus"><i class="bi bi-circle-fill" style="color: var(--accent-green); font-size: 8px;"></i> <span data-i18n="settings.connected">Verbunden</span></span>
+                            </div>
+                            <div class="info-row-item">
+                                <span class="info-label">SSID</span>
+                                <span class="info-value" id="infoSsid">--</span>
+                            </div>
+                            <div class="info-row-item">
+                                <span class="info-label" data-i18n="settings.ipAddress">IP-Adresse</span>
+                                <span class="info-value ip-blurred" id="infoIp" data-i18n-title="settings.clickToShow" title="Klicken zum Anzeigen">•••.•••.•••.••</span>
+                            </div>
+                            <div class="info-row-item">
+                                <span class="info-label" data-i18n="settings.signal">Signal</span>
+                                <span class="info-value" id="infoWifi">-- dBm</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-card hardware-card">
+                        <h3><i class="bi bi-cpu"></i> <span data-i18n="settings.hardware">Hardware</span></h3>
+                        <div class="info-list vertical">
+                            <div class="info-row-item">
+                                <span class="info-label" data-i18n="settings.nozzle">Düse</span>
+                                <span class="info-value" id="infoNozzle">0.4mm</span>
+                            </div>
+                            <div class="info-row-item">
+                                <span class="info-label" data-i18n="settings.volume">Volumen</span>
+                                <span class="info-value">256³ mm</span>
+                            </div>
+                            <div class="info-row-item">
+                                <span class="info-label">AMS</span>
+                                <span class="info-value" id="infoAms">--</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 3: SD Karte (3/4) + Log (1/4) -->
+                    <div class="settings-card sd-card-section">
+                        <h3><i class="bi bi-sd-card"></i> <span data-i18n="settings.sdCard">SD Karte</span></h3>
+                        <div class="sd-card-info">
+                            <div class="sd-status" id="sdCardStatus">
+                                <i class="bi bi-sd-card-fill"></i>
+                                <span data-i18n="settings.checking">Prüfe...</span>
+                            </div>
+                            <div class="sd-details" id="sdCardDetails">
+                                <div class="sd-detail-row">
+                                    <span class="sd-label" data-i18n="settings.files">Dateien</span>
+                                    <span class="sd-value" id="sdFileCount">--</span>
+                                </div>
+                                <div class="sd-detail-row">
+                                    <span class="sd-label" data-i18n="settings.used">Belegt</span>
+                                    <span class="sd-value" id="sdUsedSize">--</span>
+                                </div>
+                            </div>
+                            <div class="sd-file-list" id="sdFileList">
+                                <!-- Dateien werden hier dynamisch eingefügt -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-card logs-card">
+                        <h3><i class="bi bi-terminal"></i> <span data-i18n="logs.title">Log</span></h3>
+                        <div class="logs-container" id="systemLogs">
+                            <div class="log-entry info" data-i18n="logs.displayStarted">[System] Display gestartet</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Virtual Keyboard -->
+    <div class="virtual-keyboard" id="virtualKeyboard">
+        <div class="keyboard-header">
+            <span class="keyboard-title" id="keyboardTitle">Eingabe</span>
+            <div class="keyboard-input-preview">
+                <input type="text" id="keyboardPreview" readonly>
+            </div>
+            <button class="keyboard-close-btn" id="keyboardCloseBtn">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <div class="keyboard-body">
+            <!-- Numeric Keyboard (for IP and Access Code) -->
+            <div class="keyboard-layout numeric" id="keyboardNumeric">
+                <div class="keyboard-row">
+                    <button class="key" data-key="1">1</button>
+                    <button class="key" data-key="2">2</button>
+                    <button class="key" data-key="3">3</button>
+                </div>
+                <div class="keyboard-row">
+                    <button class="key" data-key="4">4</button>
+                    <button class="key" data-key="5">5</button>
+                    <button class="key" data-key="6">6</button>
+                </div>
+                <div class="keyboard-row">
+                    <button class="key" data-key="7">7</button>
+                    <button class="key" data-key="8">8</button>
+                    <button class="key" data-key="9">9</button>
+                </div>
+                <div class="keyboard-row">
+                    <button class="key special" data-key=".">.</button>
+                    <button class="key" data-key="0">0</button>
+                    <button class="key special backspace" data-key="backspace"><i class="bi bi-backspace"></i></button>
+                </div>
+            </div>
+
+            <!-- Alphanumeric Keyboard (for Serial Number) -->
+            <div class="keyboard-layout alphanumeric hidden" id="keyboardAlphanumeric">
+                <div class="keyboard-row">
+                    <button class="key" data-key="1">1</button>
+                    <button class="key" data-key="2">2</button>
+                    <button class="key" data-key="3">3</button>
+                    <button class="key" data-key="4">4</button>
+                    <button class="key" data-key="5">5</button>
+                    <button class="key" data-key="6">6</button>
+                    <button class="key" data-key="7">7</button>
+                    <button class="key" data-key="8">8</button>
+                    <button class="key" data-key="9">9</button>
+                    <button class="key" data-key="0">0</button>
+                </div>
+                <div class="keyboard-row">
+                    <button class="key" data-key="Q">Q</button>
+                    <button class="key" data-key="W">W</button>
+                    <button class="key" data-key="E">E</button>
+                    <button class="key" data-key="R">R</button>
+                    <button class="key" data-key="T">T</button>
+                    <button class="key" data-key="Y">Y</button>
+                    <button class="key" data-key="U">U</button>
+                    <button class="key" data-key="I">I</button>
+                    <button class="key" data-key="O">O</button>
+                    <button class="key" data-key="P">P</button>
+                </div>
+                <div class="keyboard-row">
+                    <button class="key" data-key="A">A</button>
+                    <button class="key" data-key="S">S</button>
+                    <button class="key" data-key="D">D</button>
+                    <button class="key" data-key="F">F</button>
+                    <button class="key" data-key="G">G</button>
+                    <button class="key" data-key="H">H</button>
+                    <button class="key" data-key="J">J</button>
+                    <button class="key" data-key="K">K</button>
+                    <button class="key" data-key="L">L</button>
+                    <button class="key special backspace" data-key="backspace"><i class="bi bi-backspace"></i></button>
+                </div>
+                <div class="keyboard-row">
+                    <button class="key" data-key="Z">Z</button>
+                    <button class="key" data-key="X">X</button>
+                    <button class="key" data-key="C">C</button>
+                    <button class="key" data-key="V">V</button>
+                    <button class="key" data-key="B">B</button>
+                    <button class="key" data-key="N">N</button>
+                    <button class="key" data-key="M">M</button>
+                </div>
+            </div>
+        </div>
+        <div class="keyboard-footer">
+            <button class="keyboard-action-btn clear" id="keyboardClearBtn">
+                <i class="bi bi-trash"></i> Löschen
+            </button>
+            <button class="keyboard-action-btn confirm" id="keyboardConfirmBtn">
+                <i class="bi bi-check-lg"></i> Bestätigen
+            </button>
+        </div>
+    </div>
+
+    <!-- Custom Confirm Modal -->
+    <div class="custom-modal-overlay" id="customModalOverlay">
+        <div class="custom-modal">
+            <div class="custom-modal-icon" id="modalIcon">
+                <i class="bi bi-question-circle"></i>
+            </div>
+            <div class="custom-modal-content">
+                <h3 class="custom-modal-title" id="modalTitle">Bestätigung</h3>
+                <p class="custom-modal-message" id="modalMessage">Möchten Sie fortfahren?</p>
+            </div>
+            <div class="custom-modal-actions">
+                <button class="custom-modal-btn cancel" id="modalCancelBtn">Abbrechen</button>
+                <button class="custom-modal-btn confirm" id="modalConfirmBtn">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Config vorladen bevor renderer.js startet -->
+    <script>
+        (function() {
+            try {
+                const fs = require('fs');
+                const path = require('path');
+                const configPath = path.join(__dirname, '..', 'printer_config.json');
+                if (fs.existsSync(configPath)) {
+                    const raw = fs.readFileSync(configPath, 'utf8');
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.ip) {
+                        window.BAMBU_PRINTER_CONFIG = {
+                            ip: parsed.ip,
+                            serial: parsed.serial,
+                            accessCode: parsed.access_code
+                        };
+                        console.log('✅ Config vorgeladen:', window.BAMBU_PRINTER_CONFIG);
+                    }
+                }
+            } catch (e) {
+                console.warn('Config konnte nicht vorgeladen werden:', e.message);
+            }
+        })();
+    </script>
+    <script src="i18n.js"></script>
+    <script src="renderer.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# Bambu Lab P1S Connection Project
+# Hauptabhängigkeiten
+
+paho-mqtt>=2.0.0        # MQTT Client für Drucker-Kommunikation
+
+# Backend Server Abhängigkeiten
+websockets>=12.0        # WebSocket Server für Electron Frontend
+aiohttp>=3.9.0          # Async HTTP für zusätzliche Funktionen
+opencv-python>=4.8.0    # Kamera-Verarbeitung und Bildbearbeitung
+numpy>=1.24.0           # Numerische Berechnungen für Bildverarbeitung

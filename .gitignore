@@ -1,0 +1,75 @@
+# ==============================
+# BambuDisplay2 - .gitignore
+# Python + Electron/Node + Windows
+# ==============================
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+
+
+/docs/
+/examples/
+/tools/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+.env/
+
+# Python tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# --- Node / Electron ---
+node_modules/
+
+# Builds / packaging outputs
+/dist/
+/out/
+/release/
+/build/
+*.exe
+*.msi
+*.dmg
+*.AppImage
+
+# Electron builder caches
+.electron/
+.electron-builder/
+
+# --- Logs ---
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- OS / Editor ---
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# VS Code
+.vscode/
+
+# JetBrains
+.idea/
+
+# --- Secrets / local overrides ---
+.env.local
+.env.*.local
+*.key
+*.pem
+
+# --- Temp / misc ---
+*.tmp
+*.temp
