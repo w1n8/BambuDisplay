@@ -74,7 +74,7 @@ Du brauchst **drei Informationen** von deinem Drucker:
 1. Tippe auf **Einstellungen** (Zahnrad-Symbol)
 2. Gehe zu **Netzwerk** oder **WLAN**
 3. Scrolle zu **LAN Only Mode** oder **LAN Access Code**
-4. Der Code ist **8 Zeichen** lang (z.B. `34747899`)
+4. Der Code ist **8 Zeichen** lang (z.B. `34747809`)
 
 > **Wichtig:** Der Access Code aendert sich, wenn du den LAN-Modus zuruecksetzt!
 
@@ -83,7 +83,7 @@ Du brauchst **drei Informationen** von deinem Drucker:
 **Am Drucker:**
 - Aufkleber auf der **Rueckseite** oder **Unterseite** des Druckers
 - Beginnt mit `01P00C...` (P1P) oder `01S00C...` (P1S)
-- Beispiel: `01P00C562501837`
+- Beispiel: `01P00C664503876`
 
 **Am Touchscreen:**
 1. Tippe auf **Einstellungen**
@@ -98,8 +98,8 @@ Du brauchst **drei Informationen** von deinem Drucker:
 
 ```bash
 # Mit Git
-git clone https://github.com/dein-username/BambuDisplay2.git
-cd BambuDisplay2
+git clone https://github.com/w1n8/BambuDisplay.git
+cd BambuDisplay
 
 # Oder: ZIP herunterladen und entpacken
 ```
